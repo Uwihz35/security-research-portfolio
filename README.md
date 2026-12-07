@@ -3,7 +3,7 @@
 Independent security researcher focused on **web & API authorization testing** (BOLA/IDOR, vertical privilege escalation), **OIDC/SSO architecture review**, and **API surface discovery** through JavaScript bundle analysis.
 
 - HackerOne: [@zuhrihz](https://hackerone.com/zuhrihz)
-- One-page PDF version of this case study: `Zuhri-Security-Research-Portfolio.pdf` in this repository
+- A one-page PDF version of this case study is available on request
 
 ---
 
