@@ -74,4 +74,60 @@ curl · browser DevTools (Network) · crt.sh · JWT tooling · structured Markdo
 
 ---
 
+# Case Study — Browser-Controlled Reconnaissance & Cloud-Storage Share-Link Assessment
+
+**Researcher:** Zuhri — HackerOne: [@zuhrihz](https://hackerone.com/zuhrihz)
+**Engagement:** Independent security research under the Nord Security managed bug bounty program on Bugcrowd
+**Target profile:** Consumer security product suite (password manager and encrypted cloud storage) operated by a major VPN/security vendor
+**Date:** December 2026
+**Outcome:** Assessment completed and documented; no reportable vulnerability confirmed — the tested share-link lifecycle enforced its controls correctly at every stage
+
+> This case study is methodology-focused, in accordance with the program's disclosure rules. It describes tooling, scope of work, and skills demonstrated; it does not publish an exploit walkthrough.
+
+---
+
+## Rules of Engagement — How I Work
+
+- Researcher test account only, created for this program; own files and own data only — testing stops immediately if foreign personal data is encountered
+- No automated scanning, no fuzzing, no brute force: every check below was manual, targeted, and low-rate
+- No payment to unlock gated features — a paywalled test path is closed and documented, not bought open
+- All work inside the program's rules; no public disclosure beyond methodology
+
+## Work Performed
+
+**1. Tooling: browser-controlled reconnaissance with Chrome DevTools MCP**
+Wired the official Chrome DevTools MCP server (`chrome-devtools-mcp`) into a local coding agent, so the browser itself becomes the test instrument: navigation, console and network capture, and screenshots are produced as structured evidence instead of manual copy-paste. Two deliberate safety choices:
+
+- The browser runs an **isolated, throwaway Chrome profile** — never my daily logged-in profile
+- Before touching any target, the identification-header workflow was proven on a **neutral echo endpoint** (`httpbin.org/headers`): a custom `X-HackerOne-Handle` header was set through the MCP emulation controls and verified **both ways** — reflected by the server in the page body *and* present in the MCP-captured network request (PASS/PASS). Only then is a header-mandated program safe to approach through this setup.
+
+**2. Scope & budget discipline — password-manager item sharing**
+The first candidate surface, item sharing in the password-manager web vault, turned out to be gated behind the vendor's Premium tier. Under a free-only research budget the path was closed and documented without payment — scope discipline includes knowing which doors not to buy open.
+
+**3. Encrypted cloud storage — public share-link lifecycle test**
+The second surface, public share links in the encrypted cloud-storage product, was fully testable on the free tier. A dummy file was uploaded to the test account, a protected share link was generated, and the complete lifecycle was exercised from the recipient side in the isolated browser:
+
+- **(a) Pre-unlock metadata exposure:** before any security code is entered, the only share metadata returned is the protection status itself (`{"protection":"PASSWORD"}` from the public-share protection endpoint). No file name, size, owner identity, or content is exposed to an unauthenticated recipient.
+- **(b) Security-code handling:** incorrect codes are rejected with `401 "Invalid security code"` (two manual attempts only — no brute force). The code is never transmitted in plaintext: the login exchange uses a `one_time_token` plus a `timestamp_challenge`, a successful unlock returns only a token, and the file listing is then served by separate journal endpoints rather than by the unlock response itself.
+- **(c) Revocation:** after the owner deleted the link, the previously correct security code was rejected — *"The link has expired, was deleted, or its Owner has changed access permissions."* Revocation is effective immediately, not cosmetic.
+
+## Results
+
+- **Confirmed vulnerabilities: none.** The share-link lifecycle held at every tested point: nothing leaks before unlock, wrong codes fail closed, the code never travels in plaintext, and deletion genuinely kills the link.
+- Recorded as a clean negative result with the full request/response evidence trail — the same standard of proof I would require before claiming a positive finding.
+
+## Skills Demonstrated
+
+- MCP-based browser instrumentation for security testing (Chrome DevTools Protocol via `chrome-devtools-mcp`)
+- Evidence-first methodology: validating tooling on a neutral endpoint before touching a target
+- Share-link / token lifecycle analysis: pre-auth metadata exposure, challenge–response code exchange, revocation effectiveness
+- Scope and budget discipline inside a managed program's rules
+- Security documentation: rigorous write-ups of negative results
+
+## Tools
+
+Chrome DevTools MCP (`chrome-devtools-mcp`) · local coding agent · isolated Chrome profiles · HTTP echo endpoint for header verification · structured Markdown reporting
+
+---
+
 *Available for freelance and contract security testing engagements. Full engagement documentation exists and can be discussed under the target program's disclosure constraints.*
